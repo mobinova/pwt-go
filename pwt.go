@@ -2,6 +2,7 @@ package pwt
 
 import (
 	"encoding/base64"
+	"fmt"
 	"strings"
 
 	"github.com/pkg/errors"
@@ -63,7 +64,7 @@ func (t *Token) SignedString(key interface{}) (string, error) {
 func Parse(tokenString string, keyFunc Keyfunc) (*Token, error) {
 	tokenSegments := strings.Split(tokenString, ".")
 	if len(tokenSegments) != 3 {
-		return nil, errors.New("invalid segment count")
+		return nil, fmt.Errorf("invalid token segment count: %s", tokenString)
 	}
 
 	tok := &Token{
@@ -102,21 +103,22 @@ func Parse(tokenString string, keyFunc Keyfunc) (*Token, error) {
 	if keyFunc == nil {
 		return nil, errors.New("keyFunc is nil")
 	}
-	got, err := keyFunc(tok)
+	gotKey, err := keyFunc(tok)
 	if err != nil {
 		return nil, errors.Wrap(err, "keyFunc returned error")
 	}
 
+	sig, err := base64.RawURLEncoding.DecodeString(tokenSegments[2])
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to decode signature")
+	}
+
 	signingString := string(append(headerBytes, payloadBytes...))
-	signature, err := signingMethod.Sign(signingString, got)
+	err = signingMethod.Verify(signingString, sig, gotKey)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to sign for verification")
 	}
 
-	tok.Valid = base64.RawURLEncoding.EncodeToString(signature) == tokenSegments[2]
-	if !tok.Valid {
-		return tok, errors.New("invalid signature")
-	}
-
+	tok.Valid = true
 	return tok, nil
 }
