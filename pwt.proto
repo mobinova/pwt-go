@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package pwt;
+
+import "google/protobuf/struct.proto";
+option go_package = "github.com/mobinova/pwt";
+
+message TokenHeader {
+  string alg = 1; // Algorithm
+  string typ = 2; // "PWT"
+}
+
+message TokenPayload {
+  string iss = 1; // Issuer
+  string sub = 2; // Subject
+  string aud = 3; // Audience
+  int64 exp = 4;  // Expiration time (seconds since epoch)
+  int64 nbf = 5;  // Not before (seconds since epoch)
+  int64 iat = 6;  // Issued at (seconds since epoch)
+  string jti = 7; // JWT ID
+  google.protobuf.Struct custom_fields = 8; // User-defined fields
+}
