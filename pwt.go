@@ -11,12 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-var (
-	ErrInvalidToken = errors.New("invalid PWT token")
-	ErrExpiredToken = errors.New("token is expired")
-)
-
-type Keyfunc func(*Token) (interface{}, error)
+type KeyFunc func(*Token) (interface{}, error)
 
 type Token struct {
 	Header  *TokenHeader
@@ -61,7 +56,7 @@ func (t *Token) SignedString(key interface{}) (string, error) {
 
 	return finalToken, nil
 }
-func Parse(tokenString string, keyFunc Keyfunc) (*Token, error) {
+func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	tokenSegments := strings.Split(tokenString, ".")
 	if len(tokenSegments) != 3 {
 		return nil, fmt.Errorf("invalid token segment count: %s", tokenString)
