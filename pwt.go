@@ -24,7 +24,6 @@ func NewWithClaims(method jwt.SigningMethod, payload *TokenPayload) *Token {
 	return &Token{
 		Header: &TokenHeader{
 			Alg: method.Alg(),
-			Typ: "PWT",
 		},
 		Payload: payload,
 		Method:  method,

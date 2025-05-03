@@ -20,7 +20,7 @@ func createTestToken() string {
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
 		Iat: time.Now().Unix(),
-		CustomFields: &structpb.Struct{
+		Payload: &structpb.Struct{
 			Fields: map[string]*structpb.Value{
 				"role": structpb.NewStringValue("admin"),
 			},
@@ -38,7 +38,7 @@ func createTestTokenEd25519() (string, ed25519.PublicKey, ed25519.PrivateKey) {
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
 		Iat: time.Now().Unix(),
-		CustomFields: &structpb.Struct{
+		Payload: &structpb.Struct{
 			Fields: map[string]*structpb.Value{
 				"role": structpb.NewStringValue("admin"),
 			},
@@ -93,7 +93,7 @@ func createTestTokenRS256() (string, *rsa.PrivateKey) {
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
 		Iat: time.Now().Unix(),
-		CustomFields: &structpb.Struct{
+		Payload: &structpb.Struct{
 			Fields: map[string]*structpb.Value{
 				"role": structpb.NewStringValue("admin"),
 			},

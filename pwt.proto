@@ -6,17 +6,17 @@ import "google/protobuf/struct.proto";
 option go_package = "github.com/mobinova/pwt";
 
 message TokenHeader {
-  string alg = 1; // Algorithm
-  string typ = 2; // "PWT"
+  string alg = 1 [json_name = "alg"];
+  string version = 2 [json_name = "version"];
 }
 
 message TokenPayload {
-  string iss = 1; // Issuer
-  string sub = 2; // Subject
-  string aud = 3; // Audience
-  int64 exp = 4;  // Expiration time (seconds since epoch)
-  int64 nbf = 5;  // Not before (seconds since epoch)
-  int64 iat = 6;  // Issued at (seconds since epoch)
-  string jti = 7; // JWT ID
-  google.protobuf.Struct custom_fields = 8; // User-defined fields
+  string iss = 1 [json_name = "iss"];
+  string sub = 2 [json_name = "sub"];
+  string aud = 3[json_name = "aud"];
+  int64 exp = 4[json_name = "exp"];
+  int64 nbf = 5[json_name = "nbf"];
+  int64 iat = 6[json_name = "iat"];
+  string jti = 7[json_name = "jti"];
+  google.protobuf.Struct payload = 8[json_name = "payload"];
 }
