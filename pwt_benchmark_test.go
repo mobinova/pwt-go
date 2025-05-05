@@ -15,7 +15,7 @@ import (
 )
 
 func createTestToken() string {
-	payload := &TokenPayload{
+	payload := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
@@ -33,7 +33,7 @@ func createTestToken() string {
 }
 
 func createTestTokenEd25519() (string, ed25519.PublicKey, ed25519.PrivateKey) {
-	payload := &TokenPayload{
+	payload := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
@@ -88,7 +88,7 @@ func generatePrivateKey(bitSize int) (*rsa.PrivateKey, error) {
 }
 
 func createTestTokenRS256() (string, *rsa.PrivateKey) {
-	payload := &TokenPayload{
+	payload := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),

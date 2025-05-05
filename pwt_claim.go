@@ -6,7 +6,7 @@ import (
 )
 
 // Valid Implements jwt.Claims
-func (c *TokenPayload) Valid() error {
+func (c *TokenBody) Valid() error {
 	now := time.Now().Unix()
 
 	if c.Exp != 0 && now >= c.Exp {

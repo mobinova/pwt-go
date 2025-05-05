@@ -77,7 +77,7 @@ jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 })
 
 // PWT
-pwt.NewWithClaims(jwt.SigningMethodHS256, &pwt.TokenPayload{
+pwt.NewWithClaims(jwt.SigningMethodHS256, &pwt.TokenBody{
     Sub: "123",
     CustomFields: &structpb.Struct{
         Fields: map[string]*structpb.Value{

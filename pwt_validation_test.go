@@ -6,7 +6,7 @@ import (
 )
 
 func TestTokenValidation(t *testing.T) {
-	payload := &TokenPayload{
+	payload := &TokenBody{
 		Iss: "test",
 		Sub: "sub",
 		Exp: time.Now().Add(-time.Minute).Unix(), // expired

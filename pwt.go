@@ -14,20 +14,20 @@ import (
 type KeyFunc func(*Token) (interface{}, error)
 
 type Token struct {
-	Header  *TokenHeader
-	Payload *TokenPayload
-	Method  jwt.SigningMethod
-	Valid   bool
+	Header *TokenHeader
+	Body   *TokenBody
+	Method jwt.SigningMethod
+	Valid  bool
 }
 
-func NewWithClaims(method jwt.SigningMethod, payload *TokenPayload) *Token {
+func NewWithClaims(method jwt.SigningMethod, payload *TokenBody) *Token {
 	return &Token{
 		Header: &TokenHeader{
 			Alg: method.Alg(),
 		},
-		Payload: payload,
-		Method:  method,
-		Valid:   false,
+		Body:   payload,
+		Method: method,
+		Valid:  false,
 	}
 }
 
@@ -36,7 +36,7 @@ func (t *Token) SignedString(key interface{}) (string, error) {
 	if err != nil {
 		return "", errors.Wrap(err, "failed to marshal header")
 	}
-	payloadBytes, err := proto.Marshal(t.Payload)
+	payloadBytes, err := proto.Marshal(t.Body)
 	if err != nil {
 		return "", errors.Wrap(err, "failed to marshal payload")
 	}
@@ -62,9 +62,9 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	}
 
 	tok := &Token{
-		Header:  &TokenHeader{},
-		Payload: &TokenPayload{},
-		Valid:   false,
+		Header: &TokenHeader{},
+		Body:   &TokenBody{},
+		Valid:  false,
 	}
 
 	headerBytes, err := base64.RawURLEncoding.DecodeString(tokenSegments[0])
@@ -85,7 +85,7 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to decode payload")
 	}
-	if err := proto.Unmarshal(payloadBytes, tok.Payload); err != nil {
+	if err := proto.Unmarshal(payloadBytes, tok.Body); err != nil {
 		return nil, errors.Wrap(err, "failed to unmarshal payload")
 	}
 

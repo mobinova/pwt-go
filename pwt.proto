@@ -10,7 +10,7 @@ message TokenHeader {
   string version = 2 [json_name = "version"];
 }
 
-message TokenPayload {
+message TokenBody {
   string iss = 1 [json_name = "iss"];
   string sub = 2 [json_name = "sub"];
   string aud = 3[json_name = "aud"];
