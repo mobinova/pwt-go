@@ -88,12 +88,7 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	if err := proto.Unmarshal(payloadBytes, tok.Body); err != nil {
 		return nil, errors.Wrap(err, "failed to unmarshal payload")
 	}
-
-	if jwt.SigningMethodNone.Alg() == tok.Method.Alg() {
-		tok.Valid = true
-		return tok, nil
-	}
-
+	
 	if keyFunc == nil {
 		return nil, errors.New("keyFunc is nil")
 	}
