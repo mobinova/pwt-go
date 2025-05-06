@@ -14,7 +14,7 @@ import (
 )
 
 func createTestToken() string {
-	payload := &TokenBody{
+	body := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
@@ -26,13 +26,13 @@ func createTestToken() string {
 		},
 	}
 
-	token := NewWithClaims(jwt.SigningMethodHS256, payload)
+	token := NewWithClaims(jwt.SigningMethodHS256, body)
 	signed, _ := token.SignedString([]byte("secret"))
 	return signed
 }
 
 func createTestTokenEd25519() (string, ed25519.PublicKey, ed25519.PrivateKey) {
-	payload := &TokenBody{
+	body := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
@@ -48,7 +48,7 @@ func createTestTokenEd25519() (string, ed25519.PublicKey, ed25519.PrivateKey) {
 	if err != nil {
 		return "", nil, nil
 	}
-	token := NewWithClaims(jwt.SigningMethodEdDSA, payload)
+	token := NewWithClaims(jwt.SigningMethodEdDSA, body)
 	signed, _ := token.SignedString(p)
 	return signed, key, p
 }
@@ -87,7 +87,7 @@ func generatePrivateKey(bitSize int) (*rsa.PrivateKey, error) {
 }
 
 func createTestTokenRS256() (string, *rsa.PrivateKey) {
-	payload := &TokenBody{
+	body := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
 		Exp: time.Now().Add(10 * time.Minute).Unix(),
@@ -104,7 +104,7 @@ func createTestTokenRS256() (string, *rsa.PrivateKey) {
 		log.Fatal(err.Error())
 	}
 
-	token := NewWithClaims(jwt.SigningMethodRS256, payload)
+	token := NewWithClaims(jwt.SigningMethodRS256, body)
 	signed, _ := token.SignedString(privateKey)
 	return signed, privateKey
 }
