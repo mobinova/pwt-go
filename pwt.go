@@ -17,17 +17,38 @@ type Token struct {
 	Header *TokenHeader
 	Body   *TokenBody
 	Method jwt.SigningMethod
-	Valid  bool
 }
 
-func NewWithClaims(method jwt.SigningMethod, payload *TokenBody) *Token {
+func New(method jwt.SigningMethod, body *TokenBody) *Token {
+	return &Token{
+		Header: &TokenHeader{
+			Version: "1.0",
+			Alg:     method.Alg(),
+		},
+		Body:   body,
+		Method: method,
+	}
+}
+
+func NewVersioned(method jwt.SigningMethod, body *TokenBody, version string) *Token {
+	return &Token{
+		Header: &TokenHeader{
+			Version: version,
+			Alg:     method.Alg(),
+		},
+		Body:   body,
+		Method: method,
+	}
+}
+
+// NewWithClaims is just for jargon
+func NewWithClaims(method jwt.SigningMethod, body *TokenBody) *Token {
 	return &Token{
 		Header: &TokenHeader{
 			Alg: method.Alg(),
 		},
-		Body:   payload,
+		Body:   body,
 		Method: method,
-		Valid:  false,
 	}
 }
 
@@ -64,7 +85,6 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	tok := &Token{
 		Header: &TokenHeader{},
 		Body:   &TokenBody{},
-		Valid:  false,
 	}
 
 	headerBytes, err := base64.RawURLEncoding.DecodeString(tokenSegments[0])
@@ -88,7 +108,7 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	if err := proto.Unmarshal(payloadBytes, tok.Body); err != nil {
 		return nil, errors.Wrap(err, "failed to unmarshal payload")
 	}
-	
+
 	if keyFunc == nil {
 		return nil, errors.New("keyFunc is nil")
 	}
@@ -108,6 +128,5 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 		return nil, errors.Wrap(err, "failed to sign for verification")
 	}
 
-	tok.Valid = true
 	return tok, nil
 }

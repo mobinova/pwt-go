@@ -4,7 +4,6 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/rsa"
-	"fmt"
 	"log"
 	"testing"
 	"time"
@@ -116,7 +115,7 @@ func BenchmarkParseRS256(b *testing.B) {
 		return &privkey.PublicKey, nil
 	}
 
-	fmt.Printf("RS256 : %s : %d\n", tokenStr, len(tokenStr))
+	//fmt.Printf("RS256 : %s : %d\n", tokenStr, len(tokenStr))
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -133,7 +132,7 @@ func BenchmarkParseHS256(b *testing.B) {
 		return []byte("secret"), nil
 	}
 
-	fmt.Printf("HS256 : %s : %d\n", tokenStr, len(tokenStr))
+	//fmt.Printf("HS256 : %s : %d\n", tokenStr, len(tokenStr))
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -150,7 +149,7 @@ func BenchmarkParseEd25519(b *testing.B) {
 		return pubKey, nil
 	}
 
-	fmt.Printf("Ed25519 : %s : %d\n", tokenStr, len(tokenStr))
+	//fmt.Printf("Ed25519 : %s : %d\n", tokenStr, len(tokenStr))
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		_, err := Parse(tokenStr, keyFunc)
@@ -179,7 +178,7 @@ func BenchmarkStandardJWTParse(b *testing.B) {
 		return []byte("secret"), nil
 	}
 
-	fmt.Printf("JWTParse HS256 : %s : %d\n", tokenStr, len(tokenStr))
+	//fmt.Printf("JWTParse HS256 : %s : %d\n", tokenStr, len(tokenStr))
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
