@@ -1,6 +1,9 @@
 # PWT — Protobuf Web Token
 
-**PWT** is a compact, efficient, and secure alternative to JSON Web Tokens (JWT), built using Protocol Buffers for serialization. It is designed as a drop-in replacement for `github.com/golang-jwt/jwt/v5`, with smaller token size, faster parsing, and lower memory usage — while still leveraging JWT's well-tested signing methods.
+**PWT** (Protobuf Web Token) is a Go library that stores JWT-style claims in Protocol Buffers.
+Tokens use the signing algorithms from `github.com/golang-jwt/jwt/v5` and the API mirrors JWT.
+This approach yields smaller tokens and faster parsing. Custom data lives in a protobuf `Struct`.
+The `TokenBody` type also implements `jwt.Claims` for easy validation.
 
 ---
 
