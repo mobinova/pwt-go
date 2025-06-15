@@ -27,7 +27,8 @@ Tested on **Apple M1 Pro** (arm64):
 - ✅ **Smaller tokens** via protobuf serialization
 - 🚀 **Faster parse + verify** routines
 - 🔒 Uses JWT's mature signing algorithms under the hood
-- 🔁 Easy to migrate: drop-in compatible with `jwt.Claims`, supports custom fields via `google.protobuf.Struct`
+- 🔁 Easy to migrate: drop-in compatible with `jwt.Claims`,
+   supports custom fields via `google.protobuf.Struct`
 - 🧠 Smart detection between PWT and JWT tokens
 
 ---
@@ -90,3 +91,8 @@ pwt.NewWithClaims(jwt.SigningMethodHS256, &pwt.TokenBody{
 })
 
 ```
+
+## Building Libraries in Other Languages
+
+See [LIBRARY_GUIDE.md](LIBRARY_GUIDE.md) for how to generate bindings.
+It also covers security notes for libraries outside Go.

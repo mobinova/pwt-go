@@ -12,6 +12,7 @@ These instructions apply to the entire repository.
 - Keep Markdown lines under 100 characters when possible.
 - Use `#` headings for top-level sections.
 
+- See [LIBRARY_GUIDE.md](LIBRARY_GUIDE.md) for building libraries in other languages.
 ## Pull Requests
 - Summarize the changes referencing the files touched.
 - Include the result of `go test` in the testing section, or note if tests could not run.
