@@ -27,9 +27,7 @@ Tested on **Apple M1 Pro** (arm64):
 - ✅ **Smaller tokens** via protobuf serialization
 - 🚀 **Faster parse + verify** routines
 - 🔒 Uses JWT's mature signing algorithms under the hood
-- 🔁 Easy to migrate: drop-in compatible with `jwt.Claims`,
-   supports custom fields via `google.protobuf.Struct`
-- 🧠 Smart detection between PWT and JWT tokens
+- 🔁 Drop-in compatible with `jwt.Claims`; custom data lives in `TokenBody.Payload`
 
 ---
 
@@ -60,10 +58,10 @@ PWT maps 1:1 with standard JWT claims:
 
 ### Custom Claims
 
-JWT's custom claims (i.e., `MapClaims`) should be migrated to the `CustomFields` field of PWT:
+JWT's custom claims (i.e., `MapClaims`) should be migrated to the `Payload` field of PWT:
 
 ```go
-CustomFields: &structpb.Struct{
+Payload: &structpb.Struct{
     Fields: map[string]*structpb.Value{
         "your_key": structpb.NewStringValue("your_value"),
     },
@@ -83,7 +81,7 @@ jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 // PWT
 pwt.NewWithClaims(jwt.SigningMethodHS256, &pwt.TokenBody{
     Sub: "123",
-    CustomFields: &structpb.Struct{
+    Payload: &structpb.Struct{
         Fields: map[string]*structpb.Value{
             "role": structpb.NewStringValue("admin"),
         },
@@ -99,7 +97,7 @@ It also covers security notes for libraries outside Go.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on setting up your environment and submitting changes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions and submission guidelines.
 
 ## License
 
