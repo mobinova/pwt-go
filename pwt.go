@@ -11,14 +11,21 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+// KeyFunc returns the signing key used to verify a token.
+// The function receives the parsed Token and may return
+// an error if the key cannot be determined.
 type KeyFunc func(*Token) (interface{}, error)
 
+// Token is a Protobuf Web Token consisting of a header,
+// body and the signing method used to create it.
 type Token struct {
 	Header *TokenHeader
 	Body   *TokenBody
 	Method jwt.SigningMethod
 }
 
+// New creates a Token with header version "1.0" using the provided
+// signing method.
 func New(method jwt.SigningMethod, body *TokenBody) *Token {
 	return &Token{
 		Header: &TokenHeader{
@@ -30,6 +37,8 @@ func New(method jwt.SigningMethod, body *TokenBody) *Token {
 	}
 }
 
+// NewVersioned creates a Token with the supplied version string and
+// signing method.
 func NewVersioned(method jwt.SigningMethod, body *TokenBody, version string) *Token {
 	return &Token{
 		Header: &TokenHeader{
@@ -41,7 +50,7 @@ func NewVersioned(method jwt.SigningMethod, body *TokenBody, version string) *To
 	}
 }
 
-// NewWithClaims is just for jargon
+// NewWithClaims mirrors jwt.NewWithClaims for compatibility.
 func NewWithClaims(method jwt.SigningMethod, body *TokenBody) *Token {
 	return &Token{
 		Header: &TokenHeader{
@@ -52,6 +61,8 @@ func NewWithClaims(method jwt.SigningMethod, body *TokenBody) *Token {
 	}
 }
 
+// SignedString marshals the token and returns a signed compact string.
+// The provided key is passed to the signing method.
 func (t *Token) SignedString(key interface{}) (string, error) {
 	headerBytes, err := proto.Marshal(t.Header)
 	if err != nil {
@@ -76,6 +87,9 @@ func (t *Token) SignedString(key interface{}) (string, error) {
 
 	return finalToken, nil
 }
+
+// Parse decodes tokenString and verifies the signature using keyFunc.
+// It returns the parsed Token if verification succeeds.
 func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	tokenSegments := strings.Split(tokenString, ".")
 	if len(tokenSegments) != 3 {
