@@ -2,10 +2,9 @@ package pwt
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"strings"
-
-	"github.com/pkg/errors"
 
 	"github.com/golang-jwt/jwt/v5"
 	"google.golang.org/protobuf/proto"
@@ -55,17 +54,17 @@ func NewWithClaims(method jwt.SigningMethod, body *TokenBody) *Token {
 func (t *Token) SignedString(key interface{}) (string, error) {
 	headerBytes, err := proto.Marshal(t.Header)
 	if err != nil {
-		return "", errors.Wrap(err, "failed to marshal header")
+		return "", fmt.Errorf("failed to marshal header: %w", err)
 	}
 	payloadBytes, err := proto.Marshal(t.Body)
 	if err != nil {
-		return "", errors.Wrap(err, "failed to marshal payload")
+		return "", fmt.Errorf("failed to marshal payload: %w", err)
 	}
 
 	data := string(append(headerBytes, payloadBytes...))
 	sig, err := t.Method.Sign(data, key)
 	if err != nil {
-		return "", errors.Wrap(err, "signing failed")
+		return "", fmt.Errorf("signing failed: %w", err)
 	}
 
 	finalToken := strings.Join([]string{
@@ -89,24 +88,24 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 
 	headerBytes, err := base64.RawURLEncoding.DecodeString(tokenSegments[0])
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to decode header")
+		return nil, fmt.Errorf("failed to decode header: %w", err)
 	}
 	if err := proto.Unmarshal(headerBytes, tok.Header); err != nil {
-		return nil, errors.Wrap(err, "failed to unmarshal header")
+		return nil, fmt.Errorf("failed to unmarshal header: %w", err)
 	}
 
 	signingMethod := jwt.GetSigningMethod(tok.Header.Alg)
 	if signingMethod == nil {
-		return nil, errors.Errorf("unsupported signing method: %s", tok.Header.Alg)
+		return nil, fmt.Errorf("unsupported signing method: %s", tok.Header.Alg)
 	}
 	tok.Method = signingMethod
 
 	payloadBytes, err := base64.RawURLEncoding.DecodeString(tokenSegments[1])
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to decode payload")
+		return nil, fmt.Errorf("failed to decode payload: %w", err)
 	}
 	if err := proto.Unmarshal(payloadBytes, tok.Body); err != nil {
-		return nil, errors.Wrap(err, "failed to unmarshal payload")
+		return nil, fmt.Errorf("failed to unmarshal payload: %w", err)
 	}
 
 	if keyFunc == nil {
@@ -114,18 +113,18 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	}
 	gotKey, err := keyFunc(tok)
 	if err != nil {
-		return nil, errors.Wrap(err, "keyFunc returned error")
+		return nil, fmt.Errorf("keyFunc returned error: %w", err)
 	}
 
 	sig, err := base64.RawURLEncoding.DecodeString(tokenSegments[2])
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to decode signature")
+		return nil, fmt.Errorf("failed to decode signature: %w", err)
 	}
 
 	signingString := string(append(headerBytes, payloadBytes...))
 	err = signingMethod.Verify(signingString, sig, gotKey)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to sign for verification")
+		return nil, fmt.Errorf("failed to sign for verification: %w", err)
 	}
 
 	return tok, nil

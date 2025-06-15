@@ -5,16 +5,22 @@ import (
 	"time"
 )
 
+// Sentinel errors for token validation results.
+var (
+	ErrTokenExpired     = errors.New("token is expired")
+	ErrTokenNotValidYet = errors.New("token is not yet valid (nbf)")
+)
+
 // Valid Implements jwt.Claims
 func (c *TokenBody) Valid() error {
 	now := time.Now().Unix()
 
 	if c.Exp != 0 && now >= c.Exp {
-		return errors.New("token is expired")
+		return ErrTokenExpired
 	}
 
 	if c.Nbf != 0 && now < c.Nbf {
-		return errors.New("token is not yet valid (nbf)")
+		return ErrTokenNotValidYet
 	}
 
 	return nil

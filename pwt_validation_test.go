@@ -1,8 +1,11 @@
 package pwt
 
 import (
+	"errors"
 	"testing"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
 )
 
 func TestTokenValidation(t *testing.T) {
@@ -15,6 +18,8 @@ func TestTokenValidation(t *testing.T) {
 
 	if err := payload.Valid(); err == nil {
 		t.Fatal("expected expired error")
+	} else if !errors.Is(err, ErrTokenExpired) {
+		t.Fatalf("expected ErrTokenExpired, got %v", err)
 	} else {
 		t.Logf("wrapped error (expired): %+v", err)
 	}
@@ -32,6 +37,8 @@ func TestParseFailsWithInvalidSignature(t *testing.T) {
 	})
 	if err == nil {
 		t.Fatal("expected invalid signature error")
+	} else if !errors.Is(err, jwt.ErrSignatureInvalid) {
+		t.Fatalf("expected signature invalid error, got %v", err)
 	} else {
 		t.Logf("wrapped error (invalid sig): %+v", err)
 	}
