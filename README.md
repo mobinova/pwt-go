@@ -96,3 +96,11 @@ pwt.NewWithClaims(jwt.SigningMethodHS256, &pwt.TokenBody{
 
 See [LIBRARY_GUIDE.md](LIBRARY_GUIDE.md) for how to generate bindings.
 It also covers security notes for libraries outside Go.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on setting up your environment and submitting changes.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
