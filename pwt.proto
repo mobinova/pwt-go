@@ -3,7 +3,7 @@ syntax = "proto3";
 package pwt;
 
 import "google/protobuf/struct.proto";
-option go_package = "github.com/mobinova/pwt";
+option go_package = "github.com/mobinova/pwt-go";
 
 message TokenHeader {
   string alg = 1 [json_name = "alg"];

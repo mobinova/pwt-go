@@ -34,7 +34,7 @@ Tested on **Apple M1 Pro** (arm64):
 ## Installation
 
 ```bash
-go get github.com/mobinova/pwt
+go get github.com/mobinova/pwt-go
 ```
 
 

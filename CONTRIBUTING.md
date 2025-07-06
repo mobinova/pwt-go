@@ -7,8 +7,8 @@ Thank you for helping improve this project! The following guidelines explain how
 1. Install **Go 1.22**.
 2. Clone the repository and install dependencies:
    ```bash
-   git clone https://github.com/mobinova/pwt
-   cd pwt
+   git clone https://github.com/mobinova/pwt-go
+   cd pwt-go
    go mod download
    ```
 3. Verify code formatting and run tests via Makefile:
