@@ -1,4 +1,4 @@
-module github.com/mobinova/pwt
+module github.com/mobinova/pwt-go
 
 go 1.24.2
 
