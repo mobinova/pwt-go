@@ -31,8 +31,11 @@ func TestTokenValidation(t *testing.T) {
 }
 
 func TestParseFailsWithInvalidSignature(t *testing.T) {
-	tokenStr := createTestToken()
-	_, err := Parse(tokenStr, func(tok *Token) (interface{}, error) {
+	tokenStr, err := createTestToken()
+	if err != nil {
+		t.Fatalf("setup failed: %v", err)
+	}
+	_, err = Parse(tokenStr, func(tok *Token) (interface{}, error) {
 		return []byte("wrong_secret"), nil
 	})
 	if err == nil {
