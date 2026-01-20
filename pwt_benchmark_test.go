@@ -4,7 +4,6 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/rsa"
-	"log"
 	"testing"
 	"time"
 
@@ -13,7 +12,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-func createTestToken() string {
+func createTestToken() (string, error) {
 	body := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
@@ -27,11 +26,10 @@ func createTestToken() string {
 	}
 
 	token := NewWithClaims(jwt.SigningMethodHS256, body)
-	signed, _ := token.SignedString([]byte("secret"))
-	return signed
+	return token.SignedString([]byte("secret"))
 }
 
-func createTestTokenEd25519() (string, ed25519.PublicKey, ed25519.PrivateKey) {
+func createTestTokenEd25519() (string, ed25519.PublicKey, ed25519.PrivateKey, error) {
 	body := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
@@ -46,11 +44,14 @@ func createTestTokenEd25519() (string, ed25519.PublicKey, ed25519.PrivateKey) {
 
 	key, p, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
-		return "", nil, nil
+		return "", nil, nil, err
 	}
 	token := NewWithClaims(jwt.SigningMethodEdDSA, body)
-	signed, _ := token.SignedString(p)
-	return signed, key, p
+	signed, err := token.SignedString(p)
+	if err != nil {
+		return "", nil, nil, err
+	}
+	return signed, key, p, nil
 }
 
 var rsaBitSize = 4096
@@ -65,7 +66,6 @@ func generatePublicKey(privatekey *rsa.PublicKey) ([]byte, error) {
 
 	pubKeyBytes := ssh.MarshalAuthorizedKey(publicRsaKey)
 
-	log.Println("Public key generated")
 	return pubKeyBytes, nil
 }
 
@@ -86,7 +86,7 @@ func generatePrivateKey(bitSize int) (*rsa.PrivateKey, error) {
 	return privateKey, nil
 }
 
-func createTestTokenRS256() (string, *rsa.PrivateKey) {
+func createTestTokenRS256() (string, *rsa.PrivateKey, error) {
 	body := &TokenBody{
 		Iss: "test_issuer",
 		Sub: "test_subject",
@@ -101,16 +101,22 @@ func createTestTokenRS256() (string, *rsa.PrivateKey) {
 
 	privateKey, err := generatePrivateKey(rsaBitSize)
 	if err != nil {
-		log.Fatal(err.Error())
+		return "", nil, err
 	}
 
 	token := NewWithClaims(jwt.SigningMethodRS256, body)
-	signed, _ := token.SignedString(privateKey)
-	return signed, privateKey
+	signed, err := token.SignedString(privateKey)
+	if err != nil {
+		return "", nil, err
+	}
+	return signed, privateKey, nil
 }
 
 func BenchmarkParseRS256(b *testing.B) {
-	tokenStr, privkey := createTestTokenRS256()
+	tokenStr, privkey, err := createTestTokenRS256()
+	if err != nil {
+		b.Fatalf("setup failed: %v", err)
+	}
 	keyFunc := func(tok *Token) (interface{}, error) {
 		return &privkey.PublicKey, nil
 	}
@@ -127,7 +133,10 @@ func BenchmarkParseRS256(b *testing.B) {
 }
 
 func BenchmarkParseHS256(b *testing.B) {
-	tokenStr := createTestToken()
+	tokenStr, err := createTestToken()
+	if err != nil {
+		b.Fatalf("setup failed: %v", err)
+	}
 	keyFunc := func(tok *Token) (interface{}, error) {
 		return []byte("secret"), nil
 	}
@@ -144,7 +153,10 @@ func BenchmarkParseHS256(b *testing.B) {
 }
 
 func BenchmarkParseEd25519(b *testing.B) {
-	tokenStr, pubKey, _ := createTestTokenEd25519()
+	tokenStr, pubKey, _, err := createTestTokenEd25519()
+	if err != nil {
+		b.Fatalf("setup failed: %v", err)
+	}
 	keyFunc := func(tok *Token) (interface{}, error) {
 		return pubKey, nil
 	}
@@ -159,7 +171,7 @@ func BenchmarkParseEd25519(b *testing.B) {
 	}
 }
 
-func createStandardJWT() string {
+func createStandardJWT() (string, error) {
 	claims := jwt.MapClaims{
 		"iss":  "test_issuer",
 		"sub":  "test_subject",
@@ -168,12 +180,14 @@ func createStandardJWT() string {
 		"role": "admin",
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	signed, _ := token.SignedString([]byte("secret"))
-	return signed
+	return token.SignedString([]byte("secret"))
 }
 
 func BenchmarkStandardJWTParse(b *testing.B) {
-	tokenStr := createStandardJWT()
+	tokenStr, err := createStandardJWT()
+	if err != nil {
+		b.Fatalf("setup failed: %v", err)
+	}
 	keyFunc := func(token *jwt.Token) (interface{}, error) {
 		return []byte("secret"), nil
 	}

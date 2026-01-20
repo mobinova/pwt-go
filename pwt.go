@@ -92,7 +92,7 @@ func (t *Token) SignedString(key interface{}) (string, error) {
 func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	tokenSegments := strings.Split(tokenString, ".")
 	if len(tokenSegments) != 3 {
-		return nil, fmt.Errorf("invalid token segment count: %s", tokenString)
+		return nil, fmt.Errorf("invalid token segment count: %d", len(tokenSegments))
 	}
 
 	tok := &Token{
@@ -138,7 +138,11 @@ func Parse(tokenString string, keyFunc KeyFunc) (*Token, error) {
 	signingString := string(append(headerBytes, payloadBytes...))
 	err = signingMethod.Verify(signingString, sig, gotKey)
 	if err != nil {
-		return nil, fmt.Errorf("failed to sign for verification: %w", err)
+		return nil, fmt.Errorf("failed to verify signature: %w", err)
+	}
+
+	if err := tok.Body.Valid(); err != nil {
+		return nil, fmt.Errorf("token validation failed: %w", err)
 	}
 
 	return tok, nil
